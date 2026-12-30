@@ -1,20 +1,17 @@
-import { REST, Routes } from 'discord.js';
 import { loadConfig } from './config.js';
-import { pingCommand } from './commands/ping.js';
-
-const commands = [pingCommand.data.toJSON()];
+import { registerGuildCommands } from './register.js';
 
 async function deployCommands(): Promise<void> {
   const config = loadConfig();
-  const rest = new REST().setToken(config.token);
 
-  console.log(`Registering ${commands.length} slash command(s) for guild ${config.guildId}...`);
+  if (!config.guildId) {
+    console.log(
+      'GUILD_ID is not set in .env; skipping guild command registration.',
+    );
+    return;
+  }
 
-  await rest.put(Routes.applicationGuildCommands(config.clientId, config.guildId), {
-    body: commands,
-  });
-
-  console.log('Successfully registered guild slash commands.');
+  await registerGuildCommands(config.guildId);
 }
 
 deployCommands().catch((error: unknown) => {

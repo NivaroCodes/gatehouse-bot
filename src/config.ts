@@ -3,10 +3,10 @@ import 'dotenv/config';
 export interface BotConfig {
   token: string;
   clientId: string;
-  guildId: string;
+  guildId: string | null;
 }
 
-const REQUIRED_ENV_VARS = ['DISCORD_TOKEN', 'CLIENT_ID', 'GUILD_ID'] as const;
+const REQUIRED_ENV_VARS = ['DISCORD_TOKEN', 'CLIENT_ID'] as const;
 
 export function loadConfig(): BotConfig {
   const missing = REQUIRED_ENV_VARS.filter((key) => !process.env[key]?.trim());
@@ -18,9 +18,11 @@ export function loadConfig(): BotConfig {
     );
   }
 
+  const guildId = process.env.GUILD_ID?.trim();
+
   return {
     token: process.env.DISCORD_TOKEN!.trim(),
     clientId: process.env.CLIENT_ID!.trim(),
-    guildId: process.env.GUILD_ID!.trim(),
+    guildId: guildId && guildId.length > 0 ? guildId : null,
   };
 }

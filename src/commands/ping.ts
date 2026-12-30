@@ -1,16 +1,13 @@
-import { ChatInputCommandInteraction, SlashCommandBuilder } from 'discord.js';
-
-export interface SlashCommand {
-  data: SlashCommandBuilder;
-  execute: (interaction: ChatInputCommandInteraction) => Promise<void>;
-}
+import { MessageFlags, SlashCommandBuilder } from 'discord.js';
+import type { SlashCommand } from './types.js';
 
 export const pingCommand: SlashCommand = {
   data: new SlashCommandBuilder()
     .setName('ping')
     .setDescription('Replies with pong'),
 
-  async execute(interaction: ChatInputCommandInteraction): Promise<void> {
-    await interaction.reply('pong');
+  async execute(interaction) {
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    await interaction.editReply('pong');
   },
 };
